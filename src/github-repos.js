@@ -117,3 +117,32 @@ export function removeGitHubRepo(entry) {
   saveRepos(existing);
   return { repo: removed, repos: existing };
 }
+
+export function reorderGitHubRepos(entries) {
+  const invalidOrder = () => {
+    const error = new Error('Repository order must include every tracked repository.');
+    error.code = 'INVALID_ORDER';
+    return error;
+  };
+
+  if (!Array.isArray(entries)) throw invalidOrder();
+
+  const existing = loadRepos();
+  const normalized = entries.map(normalizeRepo);
+  if (normalized.some((repo) => !repo) || normalized.length !== existing.length) {
+    throw invalidOrder();
+  }
+
+  const byKey = new Map(existing.map((repo) => [repo.toLowerCase(), repo]));
+  const seen = new Set();
+  const repos = [];
+  for (const repo of normalized) {
+    const key = repo.toLowerCase();
+    if (seen.has(key) || !byKey.has(key)) throw invalidOrder();
+    seen.add(key);
+    repos.push(byKey.get(key));
+  }
+
+  saveRepos(repos);
+  return { repos };
+}

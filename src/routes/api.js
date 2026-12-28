@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
-import { addGitHubRepo, readGitHubRepos, removeGitHubRepo } from '../github-repos.js';
+import {
+  addGitHubRepo,
+  readGitHubRepos,
+  removeGitHubRepo,
+  reorderGitHubRepos,
+} from '../github-repos.js';
 import { fetchGitHubRepos, isGitHubConfigured } from '../integrations/github.js';
 import { listIntegrations } from '../integrations/index.js';
 import { fetchOpenCodeInfo, isOpenCodeConfigured } from '../integrations/opencode.js';
@@ -86,6 +91,19 @@ export function apiRouter() {
       }
       console.error(`[github-repos] could not save repo: ${error.message}`);
       res.status(500).json({ error: 'Could not save repository', code: 'SAVE_FAILED' });
+    }
+  });
+
+  router.put('/github-repos/order', (req, res) => {
+    try {
+      const { repos } = reorderGitHubRepos(req.body?.repos);
+      res.json({ repos });
+    } catch (error) {
+      if (error.code === 'INVALID_ORDER' || error.code === 'INVALID_REPO') {
+        return res.status(400).json({ error: error.message, code: error.code });
+      }
+      console.error(`[github-repos] could not reorder repos: ${error.message}`);
+      res.status(500).json({ error: 'Could not save repository order', code: 'SAVE_FAILED' });
     }
   });
 

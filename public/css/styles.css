@@ -766,10 +766,68 @@ h2 {
 
 .github-repo-title-group {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
   min-width: 0;
+}
+
+.github-repo-drag-handle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: -0.25rem;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.github-repo-drag-handle svg {
+  fill: currentColor;
+}
+
+.github-repo-drag-handle:hover,
+.github-repo-drag-handle:focus-visible {
+  color: var(--accent);
+  background: var(--accent-soft);
+  outline: none;
+}
+
+.github-repo-drag-handle:active {
+  cursor: grabbing;
+}
+
+.github-repo-placeholder {
+  flex-shrink: 0;
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+
+.github-repo.is-dragging {
+  z-index: 80;
+  cursor: grabbing;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  opacity: 0.97;
+}
+
+body.is-reordering-repos {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.github-order-error {
+  margin: 0 0 0.5rem;
 }
 
 .github-repo-name {
@@ -1968,6 +2026,11 @@ h2 {
 }
 
 @media (pointer: coarse) {
+  .github-repo-drag-handle {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
   .filter-option {
     min-height: 2.5rem;
   }
