@@ -7,12 +7,6 @@ import {
   reorderGitHubRepos,
 } from '../github-repos.js';
 import { fetchGitHubRepos, isGitHubConfigured } from '../integrations/github.js';
-import {
-  addCustomIntegration,
-  removeIntegrationEntry,
-  restoreIntegrationEntry,
-} from '../integration-settings.js';
-import { listHiddenIntegrations, listIntegrations } from '../integrations/index.js';
 import { fetchOpenCodeInfo, isOpenCodeConfigured } from '../integrations/opencode.js';
 import { fetchOpenCodeAgents, setOpenCodeAgentProject } from '../integrations/opencode-agents.js';
 import { fetchOpenCodeLocalInfo } from '../integrations/opencode-info.js';
@@ -59,65 +53,6 @@ export function apiRouter() {
       uptime: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
     });
-  });
-
-  router.get('/integrations', (req, res) => {
-    res.json({ integrations: listIntegrations(), hidden: listHiddenIntegrations() });
-  });
-
-  router.post('/integrations', (req, res) => {
-    try {
-      const { integration } = addCustomIntegration(req.body);
-      res.status(201).json({
-        integration,
-        integrations: listIntegrations(),
-        hidden: listHiddenIntegrations(),
-      });
-    } catch (error) {
-      if (error.code === 'INVALID_NAME') {
-        return res.status(400).json({ error: error.message, code: error.code });
-      }
-      console.error(`[integrations] could not add integration: ${error.message}`);
-      res.status(500).json({ error: 'Could not add integration', code: 'SAVE_FAILED' });
-    }
-  });
-
-  router.post('/integrations/restore', (req, res) => {
-    try {
-      const { id } = restoreIntegrationEntry(req.body?.id);
-      res.json({
-        id,
-        integrations: listIntegrations(),
-        hidden: listHiddenIntegrations(),
-      });
-    } catch (error) {
-      if (error.code === 'INVALID_ID') {
-        return res.status(400).json({ error: error.message, code: error.code });
-      }
-      if (error.code === 'NOT_FOUND') {
-        return res.status(404).json({ error: error.message, code: error.code });
-      }
-      console.error(`[integrations] could not restore integration: ${error.message}`);
-      res.status(500).json({ error: 'Could not restore integration', code: 'SAVE_FAILED' });
-    }
-  });
-
-  router.delete('/integrations/:id', (req, res) => {
-    try {
-      const result = removeIntegrationEntry(req.params.id);
-      res.json({
-        kind: result.kind,
-        id: req.params.id,
-        integrations: listIntegrations(),
-        hidden: listHiddenIntegrations(),
-      });
-    } catch (error) {
-      if (error.code === 'INVALID_ID') {
-        return res.status(400).json({ error: error.message, code: error.code });
-      }
-      console.error(`[integrations] could not remove integration: ${error.message}`);
-      res.status(500).json({ error: 'Could not remove integration', code: 'SAVE_FAILED' });
-    }
   });
 
   router.get('/tailnet-links', (req, res) => {

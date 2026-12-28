@@ -1,6 +1,5 @@
 import { live } from './live.js';
 import { initClocks } from './widgets/clocks.js';
-import { initIntegrations } from './widgets/integrations.js';
 import { initServerStatus } from './widgets/server-status.js';
 import { initTailscale } from './widgets/tailscale.js';
 import { initOpenCodeInfo } from './widgets/opencode-info.js';
@@ -27,7 +26,6 @@ initWidgetOrder();
 initClocks();
 initQuickLinks();
 initServerStatus();
-initIntegrations();
 initTailscale();
 initOpenCodeAgents();
 initOpenCodeInfo();

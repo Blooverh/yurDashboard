@@ -36,7 +36,7 @@ It's built to run as a **single always-on instance on a 24/7 host**. Locally it 
 | **Chat** | Temporary OpenCode Go chat with a side conversation list, Go model picker, and streamed replies | `OPENCODE_API_KEY` |
 | **GitHub Repos** | Tracked repository cards with stars, forks, issues, latest release, and recent commits; add/remove/reorder | `GITHUB_API_KEY` |
 | **Clocks** | Topbar world clocks with searchable timezones | — |
-| **Integrations** | Registry of integration status cards (`active`, `planned`, `needs-config`) | — |
+| **Quick Links** | Header shortcut links with auto-fetched site icons; add/remove from the header | — |
 
 **Dashboard extras**
 
@@ -44,7 +44,7 @@ It's built to run as a **single always-on instance on a 24/7 host**. Locally it 
 - **Drag-and-drop widget ordering** — reorder panels (mouse or keyboard); order is saved per browser.
 - **Themes** — six built-in palettes (`midnight`, `violet`, `ocean`, `emerald`, `sunset`, `rose`) plus custom colors.
 - **Responsive** — same tiles on desktop, stacked full-width tiles on small screens; touch-friendly controls.
-- **Live updates** — Server-Sent Events power dev hot-reload and integration status refreshes; API data polls at sensible intervals and pauses when the tab is hidden.
+- **Live updates** — Server-Sent Events power dev hot-reload; API data polls at sensible intervals and pauses when the tab is hidden.
 
 ## Tech stack
 
@@ -75,7 +75,7 @@ npm run dev
 
 Open <http://127.0.0.1:6996>. For a non-watching run use `npm start`.
 
-No keys? The dashboard still runs — integrations without keys show `needs-config` / helpful hints.
+No keys? The dashboard still runs — widgets that need a missing key show a helpful hint inside their panel.
 
 ### Environment variables
 
@@ -98,6 +98,7 @@ Per-user lists live on the host and are managed from the dashboard UI. Templates
 | `config/tailnet-links.json` | Tailnet URLs widget | `[{ "name", "url", "description"? }]` |
 | `config/github-repos.json` | GitHub Repos widget | `["owner/repo", ...]` |
 | `config/opencode-agent-projects.json` | OpenCode Agents widget | `{ "agent-id": "Project name" }` |
+| `config/quick-links.json` | Quick Links in the header | `[{ "name"?, "url" }]` |
 
 Copies to point to: `config/*.example.json`.
 
@@ -133,8 +134,9 @@ src/
   dev-reload.js                 public/ watcher → reload events
   tailnet-links.js              Tailnet URL list config read/write
   github-repos.js               Tracked GitHub repo list config read/write
+  quick-links.js                Header quick links config read/write
+  quick-link-icon.js            Quick link favicon discovery/cache
   integrations/
-    index.js                    Integration registry & statuses
     tailscale.js                Tailscale devices + rename
     github.js                   GitHub repo metadata/commits
     opencode.js                 OpenCode Console workspace/models info
@@ -152,8 +154,8 @@ public/
     dom.js, live.js             Small shared helpers
     palette.js                  Theme picker
     widget-order.js             Drag/keyboard widget reordering
-    widgets/                    One module per widget (clocks, tailscale, tailnet-links,
-                                opencode-agents, opencode-info, chat, github, integrations,
+    widgets/                    One module per widget (clocks, quick-links, tailscale,
+                                tailnet-links, opencode-agents, opencode-info, chat, github,
                                 server-status)
 config/                         Tracked *.example.json templates
 ```
@@ -163,9 +165,9 @@ config/                         Tracked *.example.json templates
 All endpoints are JSON except the SSE stream and chat stream.
 
 - `GET /api/health` — server status
-- `GET /api/integrations` — integration registry + statuses
 - `GET /api/events` — SSE stream for live updates/reloads
 - `GET /api/tailnet-links`, `POST /api/tailnet-links`
+- `GET /api/quick-links`, `POST /api/quick-links`, `DELETE /api/quick-links`, `GET /api/quick-links/icon?url=…`
 - `GET /api/github-repos`, `POST /api/github-repos`, `PUT /api/github-repos/order`, `DELETE /api/github-repos/:owner/:name`, `GET /api/integrations/github`
 - `GET /api/integrations/tailscale`, `POST /api/integrations/tailscale/devices/:deviceId/name`
 - `GET /api/integrations/opencode` — Console workspace/models

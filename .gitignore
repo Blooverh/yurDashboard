@@ -10,7 +10,6 @@
 config/tailnet-links.json
 config/github-repos.json
 config/quick-links.json
-config/integrations.json
 config/opencode-agent-projects.json
 
 # Private migration/local setup notes
