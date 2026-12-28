@@ -216,9 +216,13 @@
 
     <section class="panel" data-widget="integrations" aria-labelledby="integrations-title">
       <div class="panel-header">
-        <h2 id="integrations-title">Integrations</h2>
-        <span class="muted">Trackers planned for your dashboard</span>
+        <div class="panel-title-group">
+          <h2 id="integrations-title">Integrations</h2>
+          <span class="muted">Trackers planned for your dashboard</span>
+        </div>
+        <button id="integrations-add" class="refresh-button add-button" type="button">Add integration</button>
       </div>
+      <p id="integrations-error" class="form-error integrations-error" role="alert" hidden></p>
       <ul id="integrations" class="integration-grid" aria-live="polite">
         <li class="muted">Loading integrations…</li>
       </ul>
@@ -335,6 +339,43 @@
       <div class="form-actions">
         <button id="github-repo-cancel" class="refresh-button" type="button">Cancel</button>
         <button id="github-repo-submit" class="refresh-button add-button" type="submit">Add repo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="integration-dialog" class="modal-dialog" aria-labelledby="integration-dialog-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="integration-dialog-title">Add integration</h2>
+        <p class="muted modal-subtitle">Saved on the host so every device sees it.</p>
+      </div>
+      <button id="integration-close" class="modal-close" type="button" aria-label="Close">×</button>
+    </div>
+    <form id="integration-form" class="modal-body link-form">
+      <label class="form-field">
+        <span>Name</span>
+        <input id="integration-name" name="name" type="text" required maxlength="80" autocomplete="off" placeholder="Home Assistant">
+      </label>
+      <label class="form-field">
+        <span>Description <span class="form-optional">(optional)</span></span>
+        <input id="integration-description" name="description" type="text" maxlength="300" autocomplete="off" placeholder="Smart home status and controls">
+      </label>
+      <label class="form-field">
+        <span>Status</span>
+        <select id="integration-status" name="status">
+          <option value="planned">Planned</option>
+          <option value="active">Active</option>
+          <option value="needs-config">Needs key</option>
+        </select>
+      </label>
+      <div id="integration-hidden-section" class="integration-hidden-section" hidden>
+        <span class="integration-hidden-title">Hidden built-in integrations</span>
+        <ul id="integration-hidden-list" class="integration-hidden-list"></ul>
+      </div>
+      <p id="integration-error" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button id="integration-cancel" class="refresh-button" type="button">Cancel</button>
+        <button id="integration-submit" class="refresh-button add-button" type="submit">Add integration</button>
       </div>
     </form>
   </dialog>

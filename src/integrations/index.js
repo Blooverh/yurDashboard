@@ -1,3 +1,4 @@
+import { readIntegrationSettings } from '../integration-settings.js';
 import { isGitHubConfigured } from './github.js';
 import { isOpenCodeConfigured } from './opencode.js';
 import { isOpenCodeChatConfigured } from './opencode-chat.js';
@@ -5,7 +6,7 @@ import { isTailscaleConfigured } from './tailscale.js';
 
 // Registry of dashboard integrations exposed by GET /api/integrations.
 // Each integration gets its own module in this folder as it is built.
-export function listIntegrations() {
+function builtInIntegrations() {
   return [
     {
       id: 'tailscale',
@@ -50,4 +51,19 @@ export function listIntegrations() {
       status: isGitHubConfigured() ? 'active' : 'needs-config',
     },
   ];
+}
+
+export function listIntegrations() {
+  const settings = readIntegrationSettings();
+  const hidden = new Set(settings.hidden);
+  return [
+    ...builtInIntegrations().filter((integration) => !hidden.has(integration.id)),
+    ...settings.custom,
+  ];
+}
+
+export function listHiddenIntegrations() {
+  const settings = readIntegrationSettings();
+  const hidden = new Set(settings.hidden);
+  return builtInIntegrations().filter((integration) => hidden.has(integration.id));
 }
