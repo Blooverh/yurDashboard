@@ -55,16 +55,24 @@
       </div>
     </div>
 
-    <section class="header-clocks" aria-labelledby="clock-title">
-      <div class="header-clocks-bar">
-        <div class="header-clocks-title">
-          <h2 id="clock-title">Clocks</h2>
-          <p id="clock-date" class="clock-date"></p>
+    <div class="header-widgets">
+      <section class="header-clocks" aria-labelledby="clock-title">
+        <div class="header-clocks-bar">
+          <div class="header-clocks-title">
+            <h2 id="clock-title">Clocks</h2>
+            <p id="clock-date" class="clock-date"></p>
+          </div>
+          <button id="clock-add" class="refresh-button add-button" type="button">Add timezone</button>
         </div>
-        <button id="clock-add" class="refresh-button add-button" type="button">Add timezone</button>
-      </div>
-      <ul id="clock-zones" class="clock-zones"></ul>
-    </section>
+        <ul id="clock-zones" class="clock-zones"></ul>
+      </section>
+
+      <section class="header-quick-links" aria-labelledby="quick-links-title">
+        <h2 id="quick-links-title">Quick Links</h2>
+        <p id="quick-links-message" class="muted quick-links-message">Loading quick links…</p>
+        <ul id="quick-links" class="quick-links" hidden></ul>
+      </section>
+    </div>
   </header>
 
   <main>
@@ -327,6 +335,28 @@
       <div class="form-actions">
         <button id="github-repo-cancel" class="refresh-button" type="button">Cancel</button>
         <button id="github-repo-submit" class="refresh-button add-button" type="submit">Add repo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="quick-link-dialog" class="modal-dialog quick-link-dialog" aria-labelledby="quick-link-dialog-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="quick-link-dialog-title">Add quick link</h2>
+        <p class="muted modal-subtitle">Saved on the host so every device sees your quick links.</p>
+      </div>
+      <button id="quick-link-close" class="modal-close" type="button" aria-label="Close">×</button>
+    </div>
+    <form id="quick-link-form" class="modal-body link-form">
+      <label class="form-field">
+        <span>URL</span>
+        <input id="quick-link-url" name="url" type="url" required maxlength="500" autocomplete="off" placeholder="https://example.com" spellcheck="false">
+      </label>
+      <p class="muted modal-note">The site's favicon is fetched automatically for its logo.</p>
+      <p id="quick-link-error" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button id="quick-link-cancel" class="refresh-button" type="button">Cancel</button>
+        <button id="quick-link-submit" class="refresh-button add-button" type="submit">Add link</button>
       </div>
     </form>
   </dialog>

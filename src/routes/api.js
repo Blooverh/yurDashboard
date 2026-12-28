@@ -20,6 +20,12 @@ import {
   readChatError,
   requestOpenCodeGoChat,
 } from '../integrations/opencode-chat.js';
+import { fetchQuickLinkIcon } from '../quick-link-icon.js';
+import {
+  addQuickLink,
+  readQuickLinks,
+  removeQuickLink,
+} from '../quick-links.js';
 import {
   fetchTailscaleDevices,
   isTailscaleConfigured,
@@ -71,6 +77,66 @@ export function apiRouter() {
       }
       console.error(`[tailnet-links] could not save link: ${error.message}`);
       res.status(500).json({ error: 'Could not save link', code: 'SAVE_FAILED' });
+    }
+  });
+
+  router.get('/quick-links', (req, res) => {
+    res.json({ links: readQuickLinks() });
+  });
+
+  router.post('/quick-links', (req, res) => {
+    try {
+      const { link, links } = addQuickLink(req.body);
+      res.status(201).json({ link, links });
+    } catch (error) {
+      if (error.code === 'INVALID_LINK') {
+        return res.status(400).json({ error: error.message, code: error.code });
+      }
+      if (error.code === 'DUPLICATE_URL') {
+        return res.status(409).json({ error: error.message, code: error.code });
+      }
+      console.error(`[quick-links] could not save link: ${error.message}`);
+      res.status(500).json({ error: 'Could not save quick link', code: 'SAVE_FAILED' });
+    }
+  });
+
+  router.delete('/quick-links', (req, res) => {
+    try {
+      const { link, links } = removeQuickLink(req.body?.url);
+      res.json({ link, links });
+    } catch (error) {
+      if (error.code === 'INVALID_LINK') {
+        return res.status(400).json({ error: error.message, code: error.code });
+      }
+      if (error.code === 'NOT_FOUND') {
+        return res.status(404).json({ error: error.message, code: error.code });
+      }
+      console.error(`[quick-links] could not remove link: ${error.message}`);
+      res.status(500).json({ error: 'Could not remove quick link', code: 'SAVE_FAILED' });
+    }
+  });
+
+  router.get('/quick-links/icon', async (req, res) => {
+    const url = typeof req.query.url === 'string' ? req.query.url : '';
+    if (!url) {
+      return res.status(400).json({ error: 'Missing url parameter' });
+    }
+
+    try {
+      const icon = await fetchQuickLinkIcon(url);
+      if (!icon) {
+        return res.status(404).end();
+      }
+      res.set('Content-Type', icon.contentType);
+      res.set('Cache-Control', 'public, max-age=86400');
+      res.set('X-Content-Type-Options', 'nosniff');
+      res.send(icon.body);
+    } catch (error) {
+      if (error.code === 'INVALID_URL') {
+        return res.status(400).json({ error: error.message });
+      }
+      console.warn(`[quick-links] icon fetch failed: ${error.message}`);
+      res.status(502).end();
     }
   });
 

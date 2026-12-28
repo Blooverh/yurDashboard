@@ -9,6 +9,7 @@
 # Local user config (keep examples tracked)
 config/tailnet-links.json
 config/github-repos.json
+config/quick-links.json
 config/opencode-agent-projects.json
 
 # Private migration/local setup notes

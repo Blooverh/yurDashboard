@@ -8,6 +8,7 @@ import { initOpenCodeAgents } from './widgets/opencode-agents.js';
 import { initTailnetLinks } from './widgets/tailnet-links.js';
 import { initChat } from './widgets/chat.js';
 import { initGitHub } from './widgets/github.js';
+import { initQuickLinks } from './widgets/quick-links.js';
 import { initWidgetOrder } from './widget-order.js';
 import { initPalette } from './palette.js';
 
@@ -24,6 +25,7 @@ live.addEventListener('error', () => setConnectionState('reconnecting'));
 initPalette();
 initWidgetOrder();
 initClocks();
+initQuickLinks();
 initServerStatus();
 initIntegrations();
 initTailscale();
