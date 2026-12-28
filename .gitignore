@@ -1,0 +1,27 @@
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# OpenCode
+.opencode/
+
+# Local user config (keep examples tracked)
+config/tailnet-links.json
+config/github-repos.json
+config/opencode-agent-projects.json
+
+# Private migration/local setup notes
+MIGRATION-NOTES.md
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+
+# Tooling artifacts
+.playwright-mcp/
+
+# OS
+.DS_Store

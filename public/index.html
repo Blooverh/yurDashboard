@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en" data-connection="connecting">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YurDashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script>
+    (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('yurdashy.palette') ?? 'null');
+        if (!saved || typeof saved.preset !== 'string') return;
+        const root = document.documentElement;
+        root.dataset.palette = saved.preset;
+        if (saved.preset === 'custom' && saved.custom && typeof saved.custom === 'object') {
+          const vars = {
+            bg: '--bg',
+            panel: '--panel',
+            border: '--panel-border',
+            text: '--text',
+            muted: '--muted',
+            accent: '--accent',
+            accentAlt: '--accent-alt',
+            onAccent: '--on-accent',
+          };
+          for (const [key, cssVar] of Object.entries(vars)) {
+            const value = saved.custom[key];
+            if (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) {
+              root.style.setProperty(cssVar, value);
+            }
+          }
+        }
+      } catch {}
+    })();
+  </script>
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-main">
+      <div>
+        <h1>YurDashboard</h1>
+        <p class="tagline">Your personal dashboard, running locally.</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="palette-open" class="refresh-button palette-button" type="button" aria-haspopup="dialog" aria-controls="palette-dialog">
+          <span class="palette-button-swatch" aria-hidden="true"></span>
+          Palette
+        </button>
+        <div class="status" role="status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="connection-label">Connecting…</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="header-clocks" aria-labelledby="clock-title">
+      <div class="header-clocks-bar">
+        <div class="header-clocks-title">
+          <h2 id="clock-title">Clocks</h2>
+          <p id="clock-date" class="clock-date"></p>
+        </div>
+        <button id="clock-add" class="refresh-button add-button" type="button">Add timezone</button>
+      </div>
+      <ul id="clock-zones" class="clock-zones"></ul>
+    </section>
+  </header>
+
+  <main>
+    <section class="panel tailscale-panel" data-widget="tailscale" aria-labelledby="tailscale-title">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2 id="tailscale-title">Tailscale Network</h2>
+          <span id="tailscale-summary" class="muted">Loading devices…</span>
+        </div>
+        <button id="tailscale-refresh" class="refresh-button" type="button">Refresh</button>
+      </div>
+      <p id="tailscale-message" class="muted empty-state">Loading Tailscale network…</p>
+      <div id="tailscale-graph-wrap" class="network-graph-wrap">
+        <svg id="tailscale-graph" class="network-graph" viewBox="0 0 600 470" role="img" aria-label="Tailscale network graph" hidden></svg>
+      </div>
+    </section>
+
+    <section class="panel tailnet-links-panel" data-widget="tailnet-links" aria-labelledby="tailnet-links-title">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2 id="tailnet-links-title">Tailnet URLs</h2>
+          <span id="tailnet-links-summary" class="muted">Projects and services on your tailnet</span>
+        </div>
+        <div class="panel-actions">
+          <button id="tailnet-links-add" class="refresh-button add-button" type="button">Add URL</button>
+          <button id="tailnet-links-refresh" class="refresh-button" type="button">Refresh</button>
+        </div>
+      </div>
+      <p id="tailnet-links-message" class="muted empty-state">Loading tailnet URLs…</p>
+      <ul id="tailnet-links" class="tailnet-links" hidden></ul>
+    </section>
+
+    <section class="panel opencode-agents-panel" data-widget="opencode-agents" aria-labelledby="opencode-agents-title">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2 id="opencode-agents-title">OpenCode Agents</h2>
+          <span id="opencode-agents-summary" class="muted">Loading agents…</span>
+        </div>
+        <div class="panel-actions">
+          <button
+            id="opencode-agents-filter"
+            class="refresh-button filter-button"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="opencode-agents-filter-dialog"
+            title="Filter agents by project"
+            disabled
+          >
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+              <path d="M1 2h10L7 6.5V10L5 9V6.5L1 2z"/>
+            </svg>
+            <span id="opencode-agents-filter-label" class="filter-button-label">All projects</span>
+          </button>
+          <button id="opencode-agents-refresh" class="refresh-button" type="button">Refresh</button>
+        </div>
+      </div>
+      <p id="opencode-agents-message" class="muted empty-state">Loading OpenCode agents…</p>
+      <ul id="opencode-agents" class="opencode-agents" hidden></ul>
+      <datalist id="opencode-agent-projects"></datalist>
+    </section>
+
+    <section class="panel opencode-panel" data-widget="opencode" aria-labelledby="opencode-title">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2 id="opencode-title">OpenCode Info</h2>
+          <span id="opencode-summary" class="muted">Loading OpenCode info…</span>
+        </div>
+        <button id="opencode-refresh" class="refresh-button" type="button">Refresh</button>
+      </div>
+      <div id="opencode-info" class="opencode-info">
+        <section class="opencode-info-section" aria-labelledby="opencode-usage-title">
+          <h3 id="opencode-usage-title" class="opencode-info-heading">Usage limits</h3>
+          <div id="opencode-usage" class="usage-limits">
+            <p class="muted empty-state">Loading usage limits…</p>
+          </div>
+        </section>
+        <section class="opencode-info-section" aria-labelledby="opencode-mcp-title">
+          <h3 id="opencode-mcp-title" class="opencode-info-heading">MCP servers</h3>
+          <ul id="opencode-mcp-list" class="info-list" hidden></ul>
+          <p id="opencode-mcp-message" class="muted empty-state">Loading MCP servers…</p>
+        </section>
+        <section class="opencode-info-section" aria-labelledby="opencode-skills-title">
+          <h3 id="opencode-skills-title" class="opencode-info-heading">Skills</h3>
+          <ul id="opencode-skills-list" class="info-list" hidden></ul>
+          <p id="opencode-skills-message" class="muted empty-state">Loading skills…</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel chat-panel" data-widget="chat" aria-labelledby="chat-title">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2 id="chat-title">Chat</h2>
+          <span id="chat-summary" class="muted">Temporary · not saved</span>
+        </div>
+        <button id="chat-new" class="refresh-button add-button" type="button">New chat</button>
+      </div>
+      <div class="chat-layout">
+        <aside class="chat-sidebar" aria-label="Conversations">
+          <div class="chat-sidebar-head">
+            <span class="chat-sidebar-title">Conversations</span>
+            <button id="chat-clear-all" class="chat-clear-button" type="button" title="Clear all conversations" disabled>Clear</button>
+          </div>
+          <ul id="chat-conversations" class="chat-conversations"></ul>
+        </aside>
+        <div class="chat-main">
+          <div class="chat-toolbar">
+            <label class="chat-model-label" for="chat-model">Go model</label>
+            <select id="chat-model" class="chat-model-select" disabled>
+              <option value="">Loading models…</option>
+            </select>
+            <button id="chat-models-refresh" class="chat-icon-button" type="button" title="Reload model list" aria-label="Reload model list">↻</button>
+          </div>
+          <div id="chat-messages" class="chat-messages" aria-live="polite">
+            <p class="muted chat-empty">Start a temporary chat. Messages stay in this browser tab only.</p>
+          </div>
+          <form id="chat-form" class="chat-form">
+            <textarea id="chat-input" class="chat-input" rows="1" placeholder="Message…" aria-label="Message" disabled></textarea>
+            <button id="chat-send" class="refresh-button add-button chat-send" type="submit" disabled>Send</button>
+          </form>
+          <p id="chat-error" class="form-error chat-error" role="alert" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel github-panel" data-widget="github" aria-labelledby="github-title">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2 id="github-title">GitHub Repos</h2>
+          <span id="github-summary" class="muted">Loading GitHub repositories…</span>
+        </div>
+        <div class="panel-actions">
+          <button id="github-add" class="refresh-button add-button" type="button">Add repo</button>
+          <button id="github-refresh" class="refresh-button" type="button">Refresh</button>
+        </div>
+      </div>
+      <p id="github-message" class="muted empty-state">Loading GitHub repositories…</p>
+      <ul id="github-repos" class="github-repos" hidden></ul>
+    </section>
+
+    <section class="panel" data-widget="integrations" aria-labelledby="integrations-title">
+      <div class="panel-header">
+        <h2 id="integrations-title">Integrations</h2>
+        <span class="muted">Trackers planned for your dashboard</span>
+      </div>
+      <ul id="integrations" class="integration-grid" aria-live="polite">
+        <li class="muted">Loading integrations…</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Local only · <span id="server-status">Checking server…</span></span>
+    <span>YurDashboard</span>
+  </footer>
+
+  <dialog id="timezone-dialog" class="modal-dialog" aria-labelledby="timezone-dialog-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="timezone-dialog-title">Add timezone</h2>
+        <p class="muted modal-subtitle">Search and pick a timezone to add to your clocks.</p>
+      </div>
+      <button id="timezone-close" class="modal-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <input
+        id="timezone-search"
+        class="timezone-search"
+        type="search"
+        placeholder="Search by city, region, or timezone…"
+        aria-label="Search timezones"
+        autocomplete="off"
+        spellcheck="false"
+      >
+      <p id="timezone-results-note" class="muted modal-note" hidden></p>
+      <ul id="timezone-results" class="timezone-results"></ul>
+    </div>
+  </dialog>
+
+  <dialog id="tailnet-link-dialog" class="modal-dialog" aria-labelledby="tailnet-link-dialog-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="tailnet-link-dialog-title">Add tailnet URL</h2>
+        <p class="muted modal-subtitle">Saved on the host so every device on your tailnet sees it.</p>
+      </div>
+      <button id="tailnet-link-close" class="modal-close" type="button" aria-label="Close">×</button>
+    </div>
+    <form id="tailnet-link-form" class="modal-body link-form">
+      <label class="form-field">
+        <span>Name</span>
+        <input id="tailnet-link-name" name="name" type="text" required maxlength="80" autocomplete="off" placeholder="Home Assistant">
+      </label>
+      <label class="form-field">
+        <span>URL</span>
+        <input id="tailnet-link-url" name="url" type="url" required maxlength="500" autocomplete="off" placeholder="https://host.tailnet.ts.net" spellcheck="false">
+      </label>
+      <label class="form-field">
+        <span>Description <span class="form-optional">(optional)</span></span>
+        <input id="tailnet-link-description" name="description" type="text" maxlength="160" autocomplete="off" placeholder="Home automation">
+      </label>
+      <p id="tailnet-link-error" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button id="tailnet-link-cancel" class="refresh-button" type="button">Cancel</button>
+        <button id="tailnet-link-submit" class="refresh-button add-button" type="submit">Add URL</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rename-dialog" class="modal-dialog rename-dialog" aria-labelledby="rename-dialog-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="rename-dialog-title">Rename device</h2>
+        <p id="rename-dialog-subtitle" class="muted modal-subtitle"></p>
+      </div>
+      <button id="rename-close" class="modal-close" type="button" aria-label="Close">×</button>
+    </div>
+    <form id="rename-form" class="modal-body link-form">
+      <label class="form-field">
+        <span>New device name</span>
+        <input id="rename-input" name="name" type="text" required maxlength="253" autocomplete="off" placeholder="dev-server" spellcheck="false">
+      </label>
+      <p class="muted modal-note">Use letters, numbers, hyphens, or dots — for example, dev-server. Renaming also updates the device's MagicDNS name.</p>
+      <p id="rename-error" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button id="rename-cancel" class="refresh-button" type="button">Cancel</button>
+        <button id="rename-submit" class="refresh-button add-button" type="submit">Save name</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="opencode-agents-filter-dialog" class="modal-dialog filter-dialog" aria-labelledby="opencode-agents-filter-dialog-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="opencode-agents-filter-dialog-title">Filter by project</h2>
+        <p class="muted modal-subtitle">Show agents assigned to a project.</p>
+      </div>
+      <button id="opencode-agents-filter-close" class="modal-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <ul id="opencode-agents-filter-projects" class="filter-options"></ul>
+    </div>
+  </dialog>
+
+  <dialog id="github-repo-dialog" class="modal-dialog" aria-labelledby="github-repo-dialog-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="github-repo-dialog-title">Track GitHub repo</h2>
+        <p class="muted modal-subtitle">Saved on the host so every device sees your tracked repositories.</p>
+      </div>
+      <button id="github-repo-close" class="modal-close" type="button" aria-label="Close">×</button>
+    </div>
+    <form id="github-repo-form" class="modal-body link-form">
+      <label class="form-field">
+        <span>Repository</span>
+        <input id="github-repo-input" name="repo" type="text" required maxlength="300" autocomplete="off" placeholder="owner/repo or https://github.com/owner/repo" spellcheck="false">
+      </label>
+      <p class="muted modal-note">Public and private repositories your GITHUB_API_KEY can read are supported.</p>
+      <p id="github-repo-error" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button id="github-repo-cancel" class="refresh-button" type="button">Cancel</button>
+        <button id="github-repo-submit" class="refresh-button add-button" type="submit">Add repo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="palette-dialog" class="modal-dialog palette-dialog" aria-labelledby="palette-dialog-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="palette-dialog-title">Color palette</h2>
+        <p class="muted modal-subtitle">Pick a preset or tune your own colors. Saved in this browser.</p>
+      </div>
+      <button id="palette-close" class="modal-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body palette-body">
+      <ul id="palette-presets" class="palette-presets" aria-label="Palette presets"></ul>
+      <section class="palette-custom" aria-labelledby="palette-custom-title">
+        <div class="palette-custom-header">
+          <h3 id="palette-custom-title">Custom palette</h3>
+        </div>
+        <div id="palette-custom-grid" class="palette-custom-grid"></div>
+      </section>
+      <div class="palette-actions">
+        <button id="palette-reset" class="refresh-button" type="button">Reset to default</button>
+        <button id="palette-done" class="refresh-button add-button" type="button">Done</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

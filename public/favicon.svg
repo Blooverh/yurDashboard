@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="YurDashboard">
+  <defs>
+    <linearGradient id="yd-gradient" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4fd1c5"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#0b0f14"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="13.5" fill="#111821" stroke="#1d2a38" stroke-width="3"/>
+  <g fill="none" stroke="url(#yd-gradient)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 16 L22 29 L22 49"/>
+    <path d="M32 16 L22 29"/>
+    <path d="M39 16 V48 H45 C51.5 48 55 42 55 32 C55 22 51.5 16 45 16 Z"/>
+  </g>
+</svg>

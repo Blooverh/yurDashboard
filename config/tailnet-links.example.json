@@ -1,0 +1,12 @@
+[
+  {
+    "name": "YurDashboard",
+    "url": "https://your-host.your-tailnet.ts.net",
+    "description": "This dashboard, served on the tailnet"
+  },
+  {
+    "name": "Example project",
+    "url": "https://your-host.your-tailnet.ts.net/example",
+    "description": "Another service reachable through Tailscale"
+  }
+]
